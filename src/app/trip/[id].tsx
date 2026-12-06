@@ -1,4 +1,5 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '@/auth/AuthContext';
@@ -11,11 +12,15 @@ import Card from '@/components/ui/Card';
 import Pill from '@/components/ui/Pill';
 import TopBar from '@/components/ui/TopBar';
 import { useTrips } from '@/hooks/useTrips';
+import { api } from '@/lib/api';
 import { formatTime } from '@/lib/format';
 import { navigateTo } from '@/lib/links';
 import { colors } from '@/theme';
 
-/** One trip of the day: where and what to load, the stops in order (live ones marked) and where it ends. */
+/**
+ * One trip of the day: where and what to load, the stops in order (live ones marked) and where it ends.
+ * Opening it tells dispatch the driver saw it; a problem on the road is reported from here.
+ */
 export default function TripScreen() {
     const { id } = useLocalSearchParams<{ id: string }>();
     const { t, locale } = useAuth();
@@ -23,6 +28,14 @@ export default function TripScreen() {
     const { trips, data, loading, refreshing, refresh } = useTrips();
     const trip = trips.find((one) => String(one.id) === id);
     const depot = trip?.state === 'approved' ? trip.load_depot : trip?.end_depot;
+    const tripId = trip?.id;
+
+    // Dispatch sees that the driver saw the trip as it is now; every reload counts, since a change makes it unseen.
+    useEffect(() => {
+        if (tripId !== undefined) {
+            api(`trips/${tripId}/seen`, { method: 'POST' }).catch(() => undefined);
+        }
+    }, [tripId, data]);
 
     return (
         <View style={styles.screen}>
@@ -64,6 +77,7 @@ export default function TripScreen() {
                                 ))}
                             </View>
                         </Card>
+                        {trip.state !== 'done' && <Button label={t('tripReportProblem')} icon="warning-outline" variant="outline" size="md" onPress={() => router.push('/incident')} testID="trip-report-problem" />}
                     </>
                 )}
             </ScrollView>
