@@ -5,11 +5,16 @@ import { colors, radius, shadow } from '@/theme';
 interface CardProps extends PropsWithChildren {
     tone?: 'surface' | 'night';
     style?: ViewStyle;
+    testID?: string;
 }
 
 /** Rounded white (or dark) panel used for every block on a screen. */
-export default function Card({ tone = 'surface', style, children }: CardProps) {
-    return <View style={[styles.base, tone === 'night' ? styles.night : styles.surface, style]}>{children}</View>;
+export default function Card({ tone = 'surface', style, testID, children }: CardProps) {
+    return (
+        <View style={[styles.base, tone === 'night' ? styles.night : styles.surface, style]} testID={testID}>
+            {children}
+        </View>
+    );
 }
 
 const styles = StyleSheet.create({

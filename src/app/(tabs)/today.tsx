@@ -7,16 +7,22 @@ import NextStopCard from '@/components/today/NextStopCard';
 import OffShiftCard from '@/components/today/OffShiftCard';
 import OnShiftCard from '@/components/today/OnShiftCard';
 import ParcelFinder from '@/components/tasks/ParcelFinder';
+import TripsCard from '@/components/trips/TripsCard';
 import TodayHeader from '@/components/today/TodayHeader';
 import FadeIn from '@/components/ui/FadeIn';
 import { useToday } from '@/hooks/useToday';
+import { useTrips } from '@/hooks/useTrips';
 import { registerForPush } from '@/lib/push';
 import { useShift } from '@/tracking/useShift';
 import { colors } from '@/theme';
 
 export default function Today() {
     const { shift, tracking, busy, needsPermission, lastShift, waiting, start, end, openSettings } = useShift();
-    const { data: work, refreshing, refresh } = useToday();
+    const { data: work, refreshing, refresh: refreshWork } = useToday();
+    const { trips, refresh: refreshTrips } = useTrips();
+    const refresh = async () => {
+        await Promise.all([refreshWork(), refreshTrips()]);
+    };
     const finished = work ? work.done_today.delivered + work.done_today.failed : 0;
     const next = work?.deliveries[0];
 
@@ -33,6 +39,11 @@ export default function Today() {
                 <FadeIn index={1}>
                     <ParcelFinder />
                 </FadeIn>
+                {trips.length > 0 && (
+                    <FadeIn index={2}>
+                        <TripsCard trips={trips} />
+                    </FadeIn>
+                )}
                 {shift ? (
                     <>
                         <FadeIn key="on-shift" index={2}>

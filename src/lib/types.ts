@@ -174,3 +174,51 @@ export interface ParcelDetail {
     /** Notes between the branch and the rider, oldest first (never shown to the merchant). */
     notes: ParcelNote[];
 }
+
+/** A depot a trip loads at or comes back to. */
+export interface TripDepot {
+    name: string;
+    latitude: number | null;
+    longitude: number | null;
+}
+
+/** One product of a trip's loading sheet: `spare` units ride along for orders that arrive on the way. */
+export interface TripLoad {
+    sku: string;
+    name: string;
+    ordered: number;
+    spare: number;
+    to_load: number;
+    /** What was counted on the vehicle; null before loading. */
+    loaded: number | null;
+}
+
+export interface TripStop {
+    position: number;
+    state: 'planned' | 'delivered' | 'failed' | string;
+    /** The order arrived after the trip was planned (a live order, or one taken over from another vehicle). */
+    live: boolean;
+    planned_arrival: string | null;
+    reference: string;
+    customer_name: string;
+    area: string | null;
+    address: string | null;
+    lines: { sku: string; name: string; quantity: number }[];
+    tracking_number: string | null;
+}
+
+/** A trip of the driver's day (water delivery fleets), once dispatch approved it. */
+export interface DriverTrip {
+    id: number;
+    sequence: number;
+    state: 'approved' | 'loaded' | 'on_route' | 'done';
+    vehicle_plate: string;
+    load_depot: TripDepot;
+    end_depot: TripDepot;
+    planned_start: string | null;
+    planned_end: string | null;
+    distance_km: string;
+    loaded_at: string | null;
+    loads: TripLoad[];
+    stops: TripStop[];
+}
